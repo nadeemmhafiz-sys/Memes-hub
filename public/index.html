@@ -1,1 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0d0d0d"/>
+<title>MemeHub — Download Every Meme Free</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:root{
+  --bg:#0d0d0d;--surface:#141414;--card:#1a1a1a;--border:#252525;
+  --yellow:#ffe600;--yellow2:rgba(255,230,0,0.12);--yellow3:rgba(255,230,0,0.06);
+  --text:#f0f0f0;--muted:#555;--muted2:#2a2a2a;--red:#ff4444;
+  --r:12px;--rs:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+button,input,a{font-family:inherit;outline:none;-webkit-appearance:none}
+button{cursor:pointer;border:none;background:none}
+img{max-width:100%;display:block}
 
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-ico{width:34px;height:34px;background:var(--yellow);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-txt{font-family:'Bangers',cursive;font-size:1.6rem;letter-spacing:1px;line-height:1}
+.logo-txt span{color:var(--yellow)}
+.logo-sub{font-size:0.55rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.free-badge{background:var(--yellow);border-radius:999px;padding:4px 10px;font-size:0.65rem;font-weight:700;color:#000;letter-spacing:0.5px;text-transform:uppercase}
+
+/* AD BANNER TOP */
+.ad-top{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 16px;text-align:center}
+.ad-top-lbl{font-size:0.55rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:4px}
+.ad-top-inner{background:var(--muted2);border-radius:var(--rs);padding:12px;display:flex;align-items:center;justify-content:center;min-height:60px;font-size:0.75rem;color:var(--muted)}
+/* PASTE YOUR GOOGLE ADSENSE LEADERBOARD AD CODE INSIDE .ad-top-inner */
+
+/* SEARCH */
+.search-wrap{padding:12px 16px;background:var(--bg);position:sticky;top:57px;z-index:99;border-bottom:1px solid var(--border)}
+.search-row{display:flex;gap:8px}
+.search-box{flex:1;display:flex;align-items:center;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;transition:border-color 0.2s}
+.search-box:focus-within{border-color:var(--yellow)}
+.search-ico{padding:0 12px;color:var(--muted);font-size:1rem;flex-shrink:0}
+.search-input{flex:1;background:none;border:none;padding:11px 0;color:var(--text);font-size:0.9rem;min-width:0}
+.search-input::placeholder{color:var(--muted)}
+.search-clear{background:none;border:none;padding:0 12px;color:var(--muted);font-size:1rem;display:none}
+.search-clear.show{display:flex;align-items:center}
+.search-btn{background:var(--yellow);border-radius:var(--r);padding:11px 18px;color:#000;font-weight:700;font-size:0.85rem;flex-shrink:0}
+.search-btn:active{background:#cdb800}
+
+/* CATEGORIES */
+.cats{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{background:var(--surface);border:1.5px solid var(--border);border-radius:999px;padding:7px 14px;font-size:0.75rem;font-weight:600;color:var(--muted);white-space:nowrap;flex-shrink:0;transition:all 0.15s}
+.cat.on{background:var(--yellow);border-color:var(--yellow);color:#000}
+.cat:active{opacity:0.8}
+
+/* STATS BAR */
+.stats-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--border)}
+.stats-txt{font-size:0.72rem;color:var(--muted)}
+.stats-txt b{color:var(--text)}
+.sort-btn{font-size:0.72rem;color:var(--muted);display:flex;align-items:center;gap:4px}
+
+/* MEME GRID */
+.grid{padding:12px 16px;columns:2;gap:10px}
+@media(min-width:600px){.grid{columns:3}}
+@media(min-width:900px){.grid{columns:4}}
+.meme-card{break-inside:avoid;margin-bottom:10px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;position:relative;cursor:pointer;transition:transform 0.15s}
+.meme-card:active{transform:scale(0.98)}
+.meme-img{width:100%;display:block;aspect-ratio:auto;background:var(--muted2);min-height:120px;object-fit:cover}
+.meme-img.loaded{background:transparent}
+.meme-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.85));padding:28px 10px 10px;opacity:0;transition:opacity 0.2s}
+.meme-card:hover .meme-overlay{opacity:1}
+.meme-title{font-size:0.72rem;font-weight:600;color:#fff;line-height:1.3;margin-bottom:6px}
+.meme-actions{display:flex;gap:6px}
+.meme-dl-btn{flex:1;background:var(--yellow);border-radius:6px;padding:6px;color:#000;font-weight:700;font-size:0.68rem;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px}
+.meme-dl-btn:active{background:#cdb800}
+.meme-share-btn{background:rgba(255,255,255,0.15);border-radius:6px;padding:6px 8px;color:#fff;font-size:0.68rem;border:none;display:flex;align-items:center}
+.meme-upvotes{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.6);border-radius:999px;padding:3px 8px;font-size:0.65rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:3px}
+
+/* MOBILE OVERLAY — always show on mobile */
+@media(max-width:600px){
+  .meme-overlay{opacity:1;background:linear-gradient(transparent 40%,rgba(0,0,0,0.9))}
+}
+
+/* LOADING */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:14px}
+.load-ring{width:50px;height:50px;position:relative}
+.load-ring::before{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--yellow);animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-txt{font-size:0.82rem;color:var(--muted)}
+
+/* ERROR */
+.error-box{margin:20px 16px;background:rgba(255,68,68,0.05);border:1px solid rgba(255,68,68,0.18);border-radius:var(--r);padding:20px;text-align:center}
+.error-ico{font-size:2rem;margin-bottom:8px}
+.error-txt{font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.6}
+.retry-btn{background:var(--yellow);border-radius:var(--rs);padding:8px 20px;color:#000;font-weight:700;font-size:0.82rem}
+
+/* EMPTY */
+.empty-box{padding:60px 20px;text-align:center}
+.empty-ico{font-size:3rem;margin-bottom:12px;opacity:0.4}
+.empty-txt{font-size:0.84rem;color:var(--muted);line-height:1.7}
+
+/* LOAD MORE */
+.load-more-wrap{padding:16px;text-align:center}
+.load-more-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:12px 32px;color:var(--text);font-weight:600;font-size:0.85rem;transition:all 0.15s}
+.load-more-btn:active{border-color:var(--yellow);color:var(--yellow)}
+.load-more-btn:disabled{opacity:0.4;pointer-events:none}
+
+/* AD BOTTOM */
+.ad-bottom{background:var(--surface);border-top:1px solid var(--border);padding:12px 16px;text-align:center;margin-top:8px}
+.ad-bottom-lbl{font-size:0.55rem;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:6px}
+.ad-bottom-inner{background:var(--muted2);border-radius:var(--rs);padding:16px;display:flex;align-items:center;justify-content:center;min-height:90px;font-size:0.75rem;color:var(--muted)}
+/* PASTE YOUR GOOGLE ADSENSE RECTANGLE AD CODE INSIDE .ad-bottom-inner */
+
+/* FOOTER */
+.footer{padding:20px 16px;text-align:center;border-top:1px solid var(--border);color:var(--muted);font-size:0.72rem;line-height:1.8}
+.footer a{color:var(--yellow);text-decoration:none}
+
+/* DOWNLOAD TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--yellow);color:#000;font-weight:700;font-size:0.82rem;padding:10px 20px;border-radius:999px;z-index:999;transition:transform 0.3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-ico">😂</div>
+    <div>
+      <div class="logo-txt">Meme<span>Hub</span></div>
+      <div class="logo-sub">Download Free · 4K Quality</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="free-badge">100% Free</span>
+  </div>
+</header>
+
+<!-- TOP AD BANNER -->
+<div class="ad-top">
+  <div class="ad-top-lbl">Advertisement</div>
+  <div class="ad-top-inner">
+    <!-- PASTE GOOGLE ADSENSE LEADERBOARD (728x90) CODE HERE -->
+    📢 Your Ad Here — Apply at adsense.google.com
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <div class="search-row">
+    <div class="search-box">
+      <span class="search-ico">🔍</span>
+      <input class="search-input" id="searchInput" type="text" placeholder="Search memes… e.g. cats, gaming, drake" autocomplete="off" autocorrect="off" spellcheck="false"/>
+      <button class="search-clear" id="searchClear">✕</button>
+    </div>
+    <button class="search-btn" id="searchBtn">Search</button>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="cats" id="cats">
+  <button class="cat on" data-cat="hot" onclick="selectCat(this,'hot')">🔥 Hot</button>
+  <button class="cat" data-cat="new" onclick="selectCat(this,'new')">✨ New</button>
+  <button class="cat" data-cat="funny" onclick="selectCat(this,'funny')">😂 Funny</button>
+  <button class="cat" data-cat="gaming" onclick="selectCat(this,'gaming')">🎮 Gaming</button>
+  <button class="cat" data-cat="cats" onclick="selectCat(this,'cats')">🐱 Cats</button>
+  <button class="cat" data-cat="dogs" onclick="selectCat(this,'dogs')">🐶 Dogs</button>
+  <button class="cat" data-cat="anime" onclick="selectCat(this,'anime')">⛩️ Anime</button>
+  <button class="cat" data-cat="sports" onclick="selectCat(this,'sports')">⚽ Sports</button>
+  <button class="cat" data-cat="programming" onclick="selectCat(this,'programming')">💻 Dev</button>
+  <button class="cat" data-cat="wholesome" onclick="selectCat(this,'wholesome')">🥰 Wholesome</button>
+  <button class="cat" data-cat="dank" onclick="selectCat(this,'dank')">💀 Dank</button>
+  <button class="cat" data-cat="politics" onclick="selectCat(this,'politics')">🏛️ Politics</button>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-txt" id="statsTxt">Loading memes…</div>
+</div>
+
+<!-- MEME GRID -->
+<div class="grid" id="grid"></div>
+
+<!-- LOAD MORE -->
+<div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+  <button class="load-more-btn" id="loadMoreBtn" onclick="loadMore()">Load More Memes</button>
+</div>
+
+<!-- BOTTOM AD -->
+<div class="ad-bottom">
+  <div class="ad-bottom-lbl">Advertisement</div>
+  <div class="ad-bottom-inner">
+    <!-- PASTE GOOGLE ADSENSE RECTANGLE (300x250) CODE HERE -->
+    📢 Your Ad Here — Apply at adsense.google.com
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>😂 <strong>MemeHub</strong> — The world's biggest free meme library</p>
+  <p style="margin-top:6px">All memes sourced from Reddit public API · <a href="#">Privacy Policy</a> · <a href="#">Contact</a></p>
+  <p style="margin-top:4px">© 2026 MemeHub · 100% Free Forever</p>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Downloading meme…</div>
+
+<script>
+// ── CONFIG ───────────────────────────────────────
+const CORS_PROXY = 'https://corsproxy.io/?';
+const REDDIT_BASE = 'https://www.reddit.com';
+const MEME_API = 'https://meme-api.com/gimme';
+
+const SUBREDDITS = {
+  hot: 'memes',
+  new: 'dankmemes',
+  funny: 'funny',
+  gaming: 'gaming',
+  cats: 'cats',
+  dogs: 'dogs',
+  anime: 'Animemes',
+  sports: 'sportsmemes',
+  programming: 'ProgrammerHumor',
+  wholesome: 'wholesomememes',
+  dank: 'dankmemes',
+  politics: 'PoliticalHumor',
+};
+
+let currentCat = 'hot';
+let currentQuery = '';
+let after = null;
+let loading = false;
+let allMemes = [];
+
+// ── UTILS ────────────────────────────────────────
+function ge(id){ return document.getElementById(id); }
+function showToast(msg){
+  const t = ge('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── FETCH MEMES ──────────────────────────────────
+async function fetchMemes(reset=true){
+  if(loading) return;
+  loading = true;
+  if(reset){ after = null; allMemes = []; ge('grid').innerHTML = ''; }
+
+  const grid = ge('grid');
+  const wrap = ge('loadMoreWrap');
+  wrap.style.display = 'none';
+  ge('statsTxt').textContent = 'Loading memes…';
+
+  if(reset){
+    grid.innerHTML = `<div class="loading" style="grid-column:1/-1;width:100%"><div class="load-ring"></div><div class="load-txt">Finding the dankest memes…</div></div>`;
+  }
+
+  try{
+    let posts = [];
+
+    if(currentQuery){
+      // Use meme-api for search
+      posts = await fetchFromMemeAPI(SUBREDDITS[currentCat]||'memes', 24);
+    } else {
+      posts = await fetchFromMemeAPI(SUBREDDITS[currentCat]||'memes', 24);
+    }
+
+    allMemes = [...allMemes, ...posts];
+    if(reset) grid.innerHTML = '';
+    renderMemes(posts);
+    ge('statsTxt').textContent = `😂 ${allMemes.length}+ memes loaded`;
+    if(posts.length >= 20) wrap.style.display = 'block';
+
+  }catch(err){
+    grid.innerHTML = `<div class="error-box" style="margin:0;grid-column:1/-1"><div class="error-ico">😵</div><div class="error-txt">Couldn't load memes right now.<br>Reddit might be busy — try again!</div><button class="retry-btn" onclick="fetchMemes()">Try Again</button></div>`;
+    ge('statsTxt').textContent = 'Error loading memes';
+  }
+  loading = false;
+}
+
+async function fetchFromMemeAPI(subreddit, count){
+  const url = `${MEME_API}/${subreddit}/${count}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('API error');
+  const data = await res.json();
+  const memes = data.memes || [];
+  return memes.filter(m => m.url && /\.(jpg|jpeg|png|gif|webp)(\?|$)/i.test(m.url)).map(m => ({
+    title: m.title,
+    url: m.url,
+    ups: m.ups,
+    author: m.author,
+    postLink: m.postLink,
+    subreddit: m.subreddit,
+  }));
+}
+
+// ── RENDER MEMES ─────────────────────────────────
+function renderMemes(posts){
+  const grid = ge('grid');
+  posts.forEach(post => {
+    const imgUrl = post.url;
+    if(!imgUrl) return;
+
+    const ups = post.ups > 1000 ? (post.ups/1000).toFixed(1)+'k' : post.ups;
+    const title = (post.title || 'Meme').replace(/'/g,"&#39;").replace(/"/g,'&quot;');
+
+    const card = document.createElement('div');
+    card.className = 'meme-card';
+    card.innerHTML = `
+      <img class="meme-img" src="${imgUrl}" alt="${title}" loading="lazy" onerror="this.closest('.meme-card').style.display='none'" onload="this.classList.add('loaded')"/>
+      <div class="meme-upvotes">👍 ${ups||0}</div>
+      <div class="meme-overlay">
+        <div class="meme-title">${title.length>60?title.slice(0,60)+'…':title}</div>
+        <div class="meme-actions">
+          <a class="meme-dl-btn" href="${imgUrl}" download="${title}.jpg" onclick="handleDownload(event,'${imgUrl}','${title}')">⬇️ Download Free</a>
+          <button class="meme-share-btn" onclick="shareMeme('${imgUrl}','${title}')">📤</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ── DOWNLOAD ─────────────────────────────────────
+function handleDownload(e, url, title){
+  e.stopPropagation();
+  showToast('✅ Downloading meme…');
+  // On mobile, open in new tab since direct download may not work
+  if(/Android|iPhone|iPad/i.test(navigator.userAgent)){
+    e.preventDefault();
+    window.open(url,'_blank');
+    showToast('📱 Tap & hold the image to save!');
+  }
+}
+
+function shareMeme(url, title){
+  if(navigator.share){
+    navigator.share({title, url}).catch(()=>{});
+  } else {
+    navigator.clipboard?.writeText(url).then(()=>showToast('🔗 Link copied!')).catch(()=>showToast('🔗 Copy: '+url));
+  }
+}
+
+// ── SEARCH ───────────────────────────────────────
+function doSearch(){
+  const q = ge('searchInput').value.trim();
+  if(!q) return;
+  currentQuery = q;
+  // deselect category
+  document.querySelectorAll('.cat').forEach(c=>c.classList.remove('on'));
+  ge('statsTxt').textContent = `Searching for "${q}"…`;
+  fetchMemes(true);
+}
+
+// ── CATEGORIES ───────────────────────────────────
+function selectCat(btn, cat){
+  document.querySelectorAll('.cat').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  currentCat = cat;
+  currentQuery = '';
+  ge('searchInput').value = '';
+  ge('searchClear').classList.remove('show');
+  fetchMemes(true);
+}
+
+// ── LOAD MORE ────────────────────────────────────
+function loadMore(){
+  if(!after) return;
+  fetchMemes(false);
+}
+
+// ── EVENTS ───────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  fetchMemes(true);
+
+  const inp = ge('searchInput');
+  const clr = ge('searchClear');
+  const btn = ge('searchBtn');
+
+  inp.addEventListener('input', () => {
+    clr.classList.toggle('show', inp.value.length > 0);
+  });
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); doSearch(); }
+  });
+  clr.addEventListener('click', () => {
+    inp.value = ''; clr.classList.remove('show');
+    currentQuery = '';
+    // reselect hot
+    document.querySelectorAll('.cat').forEach(c=>c.classList.remove('on'));
+    ge('cats').querySelector('[data-cat="hot"]').classList.add('on');
+    currentCat = 'hot';
+    fetchMemes(true);
+    inp.focus();
+  });
+  btn.addEventListener('click', doSearch);
+  btn.addEventListener('touchend', e=>{ e.preventDefault(); doSearch(); });
+});
+</script>
+</body>
+</html>
